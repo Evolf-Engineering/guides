@@ -50,13 +50,23 @@
 │               │ Qualify                          │ They respond              │
 │               ▼                                  ▼                           │
 │   ┌─────────────────────────┐        ┌─────────────────────────┐             │
-│   │    👤 QUALIFIED         │        │    👤 INTERESTED        │             │
+│   │    👤 QUALIFIED         │        │  🤖 REPLY DETECTED      │             │
 │   ├─────────────────────────┤        ├─────────────────────────┤             │
-│   │ Drag to "Qualified"     │        │ Lead → Convert to       │             │
-│   ├─────────────────────────┤        │        Opportunity      │             │
-│   │ • Expected Revenue      │        ├─────────────────────────┤             │
-│   │ • Notes: specs/deadline │        │ • Creates Contact auto  │             │
-│   └───────────┬─────────────┘        └───────────┬─────────────┘             │
+│   │ Drag to "Qualified"     │        │ Auto when lead replies: │             │
+│   ├─────────────────────────┤        │ • Tags lead "Replied"   │             │
+│   │ • Expected Revenue      │        │ • Stops campaign        │             │
+│   │ • Notes: specs/deadline │        │ • Creates "Call" task   │             │
+│   └───────────┬─────────────┘        │ • Phone notification!   │             │
+│               │                      └───────────┬─────────────┘             │
+│               │                                  ▼                           │
+│               │                      ┌─────────────────────────┐             │
+│               │                      │    👤 INTERESTED        │             │
+│               │                      ├─────────────────────────┤             │
+│               │                      │ Lead → Convert to       │             │
+│               │                      │        Opportunity      │             │
+│               │                      ├─────────────────────────┤             │
+│               │                      │ • Creates Contact auto  │             │
+│               │                      └───────────┬─────────────┘             │
 │               │◄─────────────────────────────────┘                           │
 │               │                                                              │
 │               ▼                                                              │
@@ -271,4 +281,30 @@ curl -X POST https://evolfn8n.skywalx.com/webhook/evolf-odoo-automation \
 1. Go to `Marketing → Campaigns` in Odoo
 2. Review the drafted emails (edit if needed)
 3. Click "Start" to begin the email sequence
-4. When they respond → Convert lead to opportunity
+4. When they respond → You get notified → Convert lead to opportunity
+
+---
+
+## 🤖 Reply Detection & Notification
+
+When a lead replies to a marketing email, the system automatically:
+
+1. **Detects the reply** (Odoo tracks this in `mailing.trace`)
+2. **Tags the lead** with "Replied" for easy filtering
+3. **Stops the campaign** - no more follow-up emails sent to this contact
+4. **Creates an urgent activity** (Call task with today's deadline)
+5. **Sends you a phone notification** via Odoo mobile app
+
+**What you see:**
+- 📱 Push notification on your phone (via Odoo app)
+- 📋 Activity in your CRM dashboard: "🔔 REPLY: [Company Name]"
+- 💬 Chatter message on the lead with full context
+
+**What you do:**
+1. Check your phone notification or Odoo activities
+2. Call the lead within 1 hour (best conversion rates)
+3. Convert lead to opportunity when qualified
+
+**Tech details:**
+- Odoo automation: `Settings → Automations → "Reply Detection: Notify N8N"`
+- n8n workflow: `reply-detection-handler` (webhook endpoint)
