@@ -1,28 +1,56 @@
 # Evolf CRM Workflow
 
+## Legend
+- 🤖 = **Automated** (n8n workflow does this)
+- 👤 = **Manual** (you do this)
+
+---
+
 ```
 ┌──────────────────────────────────────────────────────────────────────────────┐
 │                                                                              │
-│   INBOUND (they contact us)              OUTBOUND (we contact them)          │
+│   INBOUND (they contact us)         OUTBOUND (we contact them)               │
 │              │                                      │                        │
 │              ▼                                      ▼                        │
 │   ┌─────────────────────────┐        ┌─────────────────────────┐             │
-│   │      NEW OPPORTUNITY    │        │          LEAD           │             │
+│   │  👤 NEW OPPORTUNITY     │        │  🤖 LEAD (auto-created) │             │
 │   ├─────────────────────────┤        ├─────────────────────────┤             │
-│   │ CRM → Pipeline → Create │        │ CRM → Leads → Create    │             │
-│   ├─────────────────────────┤        ├─────────────────────────┤             │
-│   │ • Name: [Company]-[Need]│        │ • Name                  │             │
-│   │ • Customer (create new  │        │ • Company               │             │
-│   │   or select existing)   │        │ • Email / Phone         │             │
-│   │ • Email / Phone         │        │ • Tags: Campaign name   │             │
-│   │ • Tags: Inbound         │        │ • Schedule: Call/Email  │             │
-│   │ • Notes: what they need │        │                         │             │
+│   │ CRM → Pipeline → Create │        │ n8n finds businesses    │             │
+│   ├─────────────────────────┤        │ via Google Maps and     │             │
+│   │ • Name: [Company]-[Need]│        │ creates lead in Odoo    │             │
+│   │ • Customer (create new  │        ├─────────────────────────┤             │
+│   │   or select existing)   │        │ • Company name          │             │
+│   │ • Email / Phone         │        │ • Address / Phone       │             │
+│   │ • Tags: Inbound         │        │ • Website               │             │
+│   │ • Notes: what they need │        │ • AI enrichment data    │             │
 │   └───────────┬─────────────┘        └───────────┬─────────────┘             │
 │               │                                  │                           │
-│               │ Qualify                          │ Contact them              │
+│               │                                  ▼                           │
+│               │                      ┌─────────────────────────┐             │
+│               │                      │  🤖 MARKETING CAMPAIGN  │             │
+│               │                      ├─────────────────────────┤             │
+│               │                      │ Auto-created per lead:  │             │
+│               │                      │ • 3 personalized emails │             │
+│               │                      │ • Day 0: Initial        │             │
+│               │                      │ • Day 5: Follow-up      │             │
+│               │                      │ • Day 12: Break-up      │             │
+│               │                      │ • State: DRAFT          │             │
+│               │                      └───────────┬─────────────┘             │
+│               │                                  │                           │
+│               │                                  ▼                           │
+│               │                      ┌─────────────────────────┐             │
+│               │                      │  👤 REVIEW & START      │             │
+│               │                      ├─────────────────────────┤             │
+│               │                      │ Marketing → Campaigns   │             │
+│               │                      │ • Review email content  │             │
+│               │                      │ • Edit if needed        │             │
+│               │                      │ • Click "Start" to send │             │
+│               │                      └───────────┬─────────────┘             │
+│               │                                  │                           │
+│               │ Qualify                          │ They respond              │
 │               ▼                                  ▼                           │
 │   ┌─────────────────────────┐        ┌─────────────────────────┐             │
-│   │       QUALIFIED         │        │       INTERESTED        │             │
+│   │    👤 QUALIFIED         │        │    👤 INTERESTED        │             │
 │   ├─────────────────────────┤        ├─────────────────────────┤             │
 │   │ Drag to "Qualified"     │        │ Lead → Convert to       │             │
 │   ├─────────────────────────┤        │        Opportunity      │             │
@@ -33,7 +61,7 @@
 │               │                                                              │
 │               ▼                                                              │
 │   ┌─────────────────────────┐                    ┌─────────────────────────┐ │
-│   │    CREATE PRODUCT?      │                    │     LOST (from lead)    │ │
+│   │ 👤 CREATE PRODUCT?      │                    │  👤 LOST (from lead)    │ │
 │   ├─────────────────────────┤                    ├─────────────────────────┤ │
 │   │ If new service/item:    │                    │ Lead → Mark as Lost     │ │
 │   │ Sales → Products →      │                    ├─────────────────────────┤ │
@@ -214,3 +242,33 @@
 - `Purchase → Vendors` → Tag each with capabilities (3D Print, Laser, etc.)
 
 **View your pipeline:** `CRM → Pipeline` (Kanban view — drag cards between stages)
+
+---
+
+## 🤖 Automated Lead Generation
+
+The outbound process is automated via n8n workflow (`evolf-odoo-automation`).
+
+**What it does automatically:**
+1. Searches Google Maps for businesses by postal code + industry
+2. Scrapes company websites for context
+3. AI enriches lead data (industry, services, pain points)
+4. Creates CRM lead in Odoo
+5. Creates marketing campaign with 3 personalized emails:
+   - **Day 0**: Initial outreach (mentions company name + industry)
+   - **Day 5**: Case study follow-up
+   - **Day 12**: Break-up email
+6. Campaign created in **DRAFT** state (won't send until you approve)
+
+**How to trigger:**
+```bash
+curl -X POST https://evolfn8n.skywalx.com/webhook/evolf-odoo-automation \
+  -H "Content-Type: application/json" \
+  -d '{"postal_code": "9000", "industry": "metal fabrication"}'
+```
+
+**Your manual steps:**
+1. Go to `Marketing → Campaigns` in Odoo
+2. Review the drafted emails (edit if needed)
+3. Click "Start" to begin the email sequence
+4. When they respond → Convert lead to opportunity
