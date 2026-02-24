@@ -296,8 +296,8 @@ When a lead replies to a marketing email, the system automatically:
 5. **Sends you a phone notification** via Odoo mobile app
 
 **What you see:**
-- 📱 Push notification on your phone (via Odoo app)
-- 📋 Activity in your CRM dashboard: "🔔 REPLY: [Company Name]"
+- 📱 **Telegram push notification** with company name + direct Odoo link
+- 📋 Activity in your CRM dashboard: "REPLY: [Company Name]"
 - 💬 Chatter message on the lead with full context
 
 **What you do:**
